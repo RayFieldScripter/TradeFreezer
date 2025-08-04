@@ -1,0 +1,101 @@
+-- Fancy Trade Freezer GUI by GagScripterzzz
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local StarterGui = game:GetService("StarterGui")
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+-- GUI Base
+local gui = Instance.new("ScreenGui", PlayerGui)
+gui.Name = "GagFreezerGUI"
+gui.ResetOnSpawn = false
+
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.new(0, 280, 0, 180)
+frame.Position = UDim2.new(0.5, -140, 0.5, -90)
+frame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+frame.BorderSizePixel = 0
+frame.Active = true
+frame.Draggable = true
+
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 12)
+local stroke = Instance.new("UIStroke", frame)
+stroke.Color = Color3.fromRGB(0, 200, 255)
+stroke.Thickness = 2
+
+-- Title
+local title = Instance.new("TextLabel", frame)
+title.Size = UDim2.new(1, 0, 0.2, 0)
+title.Text = "🌐 GagScripterzzz Freeze Hub"
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.BackgroundTransparency = 1
+title.Font = Enum.Font.GothamBold
+title.TextScaled = true
+
+-- Freeze Button
+local freezeBtn = Instance.new("TextButton", frame)
+freezeBtn.Size = UDim2.new(0.9, 0, 0.25, 0)
+freezeBtn.Position = UDim2.new(0.05, 0, 0.3, 0)
+freezeBtn.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+freezeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+freezeBtn.Font = Enum.Font.GothamBold
+freezeBtn.Text = "❄️ Freeze Trade"
+freezeBtn.TextScaled = true
+Instance.new("UICorner", freezeBtn).CornerRadius = UDim.new(0, 8)
+
+-- Auto Leave Button
+local autoLeaveBtn = Instance.new("TextButton", frame)
+autoLeaveBtn.Size = UDim2.new(0.9, 0, 0.25, 0)
+autoLeaveBtn.Position = UDim2.new(0.05, 0, 0.6, 0)
+autoLeaveBtn.BackgroundColor3 = Color3.fromRGB(255, 90, 90)
+autoLeaveBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+autoLeaveBtn.Font = Enum.Font.GothamBold
+autoLeaveBtn.Text = "🔁 Auto Leave: OFF"
+autoLeaveBtn.TextScaled = true
+Instance.new("UICorner", autoLeaveBtn).CornerRadius = UDim.new(0, 8)
+
+-- State
+local autoLeave = false
+
+-- Freeze Function
+freezeBtn.MouseButton1Click:Connect(function()
+	local char = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+	if char:FindFirstChild("HumanoidRootPart") then
+		char.HumanoidRootPart.Anchored = true
+	end
+
+	-- Notify
+	pcall(function()
+		StarterGui:SetCore("SendNotification", {
+			Title = "✅ Trade frozen successfully!",
+			Text = "By: GagScripterzzz",
+			Duration = 3
+		})
+	end)
+
+	wait(5)
+
+	if char:FindFirstChild("HumanoidRootPart") then
+		char.HumanoidRootPart.Anchored = false
+	end
+end)
+
+-- Auto Leave Toggle
+autoLeaveBtn.MouseButton1Click:Connect(function()
+	autoLeave = not autoLeave
+	autoLeaveBtn.Text = autoLeave and "🔁 Auto Leave: ON" or "🔁 Auto Leave: OFF"
+end)
+
+-- Check for "Trade Success"
+RunService.RenderStepped:Connect(function()
+	if autoLeave then
+		for _, v in pairs(PlayerGui:GetDescendants()) do
+			if v:IsA("TextLabel") or v:IsA("TextButton") then
+				if string.lower(v.Text):find("trade success") then
+					game:Shutdown()
+				end
+			end
+		end
+	end
+end)
